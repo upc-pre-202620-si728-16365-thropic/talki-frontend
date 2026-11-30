@@ -76,17 +76,17 @@ export const coach = {
 };
 
 // ---------------- Progress (8089) ----------------
+// SB2-04: el servicio toma al estudiante del JWT que adjunta el BFF; el cliente
+// ya no declara un userId.
 export const progress = {
-  dashboard: (userId: number | string) =>
-    gateway<ProgressDashboard>("progress", "GET", "v1/progress/dashboard", {
-      query: { userId },
-    }),
+  dashboard: () =>
+    gateway<ProgressDashboard>("progress", "GET", "v1/progress/dashboard"),
 };
 
 // ---------------- Gamification (8090) ----------------
 export const gamification = {
-  streaks: (userId: number | string) =>
-    gateway<Streaks>("gamification", "GET", `v1/gamification/streaks/${userId}`),
+  /** SB2-04: racha del estudiante autenticado (identidad tomada del JWT). */
+  streaks: () => gateway<Streaks>("gamification", "GET", "v1/gamification/streaks/me"),
 
   leaderboard: () =>
     gateway<LeaderboardEntry[]>("gamification", "GET", "v1/gamification/leaderboard"),
