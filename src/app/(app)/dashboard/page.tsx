@@ -57,8 +57,8 @@ export default function DashboardPage() {
     let alive = true;
     setLoading(true);
     Promise.allSettled([
-      progress.dashboard(user.userId),
-      gamification.streaks(user.userId),
+      progress.dashboard(),
+      gamification.streaks(),
       health.filler(),
       health.scoring(),
     ]).then(([d, s, f, sc]) => {
