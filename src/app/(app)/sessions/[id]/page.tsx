@@ -374,7 +374,7 @@ function CameraPanel({
           {recState !== "idle" && (
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               <span>{wordCount} palabras</span>
-              {wpm > 0 && <span>{wpm} PPM</span>}
+              {wpm > 0 && <span>{wpm} palabras por minuto</span>}
               <span>{formatTime(elapsed)}</span>
               {analyzing && (
                 <span className="ml-auto flex items-center gap-1 text-primary">

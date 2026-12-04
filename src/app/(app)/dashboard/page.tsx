@@ -12,6 +12,7 @@ import {
 import { gamification, health, progress } from "@/lib/api/services";
 import type { ProgressDashboard, ServiceHealth, Streaks } from "@/lib/api/types";
 import { useUser } from "@/components/user-context";
+import { averageHint } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,11 +22,13 @@ function StatCard({
   value,
   icon: Icon,
   loading,
+  hint,
 }: {
   label: string;
   value: string | number;
   icon: React.ElementType;
   loading: boolean;
+  hint?: string;
 }) {
   return (
     <Card>
@@ -40,6 +43,9 @@ function StatCard({
           <Skeleton className="h-8 w-20" />
         ) : (
           <span className="text-2xl font-semibold">{value}</span>
+        )}
+        {hint && !loading && (
+          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
         )}
       </CardContent>
     </Card>
@@ -101,6 +107,7 @@ export default function DashboardPage() {
           value={dash ? dash.averageScore.toFixed(1) : "0.0"}
           icon={TrendingUp}
           loading={loading}
+          hint={averageHint(dash?.totalSessions ?? 0)}
         />
         <StatCard
           label="Mejor puntaje"

@@ -15,6 +15,7 @@ import type {
   ServiceHealth,
   Session,
   Streaks,
+  VoiceConsent,
 } from "@/lib/api/types";
 
 // ---------------- Auth (BFF) ----------------
@@ -31,6 +32,16 @@ export const auth = {
   logout: () => authApi<{ ok: boolean }>("logout"),
 
   me: () => authApi<{ user: AuthUser | null }>("me", undefined, "GET").then((r) => r.user),
+};
+
+// ---------------- Privacidad (identity 8081) ----------------
+// VAL-01 y VAL-02 (H-06): consultar y retirar el consentimiento de voz.
+export const privacy = {
+  consents: () =>
+    gateway<VoiceConsent[]>("identity", "GET", "v1/users/me/voice-consents"),
+
+  withdrawConsent: (consentId: string) =>
+    gateway<VoiceConsent>("identity", "DELETE", `v1/users/me/voice-consents/${consentId}`),
 };
 
 // ---------------- Sessions (8082) ----------------

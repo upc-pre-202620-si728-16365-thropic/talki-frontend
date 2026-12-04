@@ -15,6 +15,7 @@ import {
   Loader2,
   MessageSquare,
   Video,
+  ShieldCheck,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { auth, sessions as sessionsApi } from "@/lib/api/services";
@@ -22,11 +23,13 @@ import type { Session } from "@/lib/api/types";
 import { useUser } from "@/components/user-context";
 import { cn } from "@/lib/utils";
 
+// VAL-02 (H-05): cada módulo dice qué contiene, para no buscar el progreso
+// en Sesiones.
 const LINKS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/sessions", label: "Sesiones", icon: ListVideo },
-  { href: "/coach", label: "Coach", icon: Mic },
-  { href: "/leaderboard", label: "Ranking", icon: Trophy },
+  { href: "/dashboard", label: "Dashboard", hint: "Tu progreso y puntajes", icon: LayoutDashboard },
+  { href: "/sessions", label: "Sesiones", hint: "Practicar y ver reportes", icon: ListVideo },
+  { href: "/coach", label: "Coach", hint: "Conversar por voz con el coach", icon: Mic },
+  { href: "/leaderboard", label: "Ranking", hint: "Rachas y XP de todos", icon: Trophy },
 ];
 
 export function AppSidebar() {
@@ -118,7 +121,7 @@ export function AppSidebar() {
 
       {/* Navegación */}
       <nav className="space-y-0.5 px-3">
-        {LINKS.map(({ href, label, icon: Icon }) => {
+        {LINKS.map(({ href, label, hint, icon: Icon }) => {
           const active =
             pathname === href ||
             (href !== "/sessions" && pathname.startsWith(`${href}/`)) ||
@@ -134,8 +137,13 @@ export function AppSidebar() {
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground",
               )}
             >
-              <Icon className="size-4" />
-              {label}
+              <Icon className="size-4 shrink-0" />
+              <span className="min-w-0">
+                <span className="block">{label}</span>
+                <span className="block truncate text-xs font-normal text-muted-foreground">
+                  {hint}
+                </span>
+              </span>
             </Link>
           );
         })}
@@ -185,6 +193,14 @@ export function AppSidebar() {
               {user.email}
             </p>
             <div className="my-1 h-px bg-border" />
+            <Link
+              href="/privacy"
+              onClick={() => setMenuOpen(false)}
+              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted"
+            >
+              <ShieldCheck className="size-4" />
+              Mis datos y privacidad
+            </Link>
             <button
               type="button"
               onClick={handleLogout}
