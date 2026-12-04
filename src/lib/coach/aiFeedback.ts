@@ -131,21 +131,21 @@ function buildMessages(
       feedbackType: "ai_velocidad",
       label: "Ritmo",
       score: scores.clarity,
-      content: `Hablaste rápido (${wpm} PPM). Bajá el ritmo a 120–150 PPM para que el auditorio procese tus ideas.`,
+      content: `Hablaste rápido (${wpm} palabras por minuto). Bajá el ritmo a 120–150 palabras por minuto para que el auditorio procese tus ideas.`,
     });
   } else if (wpm < 90 && durationSeconds > 5) {
     items.push({
       feedbackType: "ai_velocidad",
       label: "Ritmo",
       score: scores.clarity,
-      content: `Tu ritmo es lento (${wpm} PPM). Aumentá un poco la energía vocal para mantener la atención.`,
+      content: `Tu ritmo es lento (${wpm} palabras por minuto). Aumentá un poco la energía vocal para mantener la atención.`,
     });
   } else {
     items.push({
       feedbackType: "ai_velocidad",
       label: "Ritmo",
       score: scores.clarity,
-      content: `Ritmo adecuado (${wpm} PPM). Estás en el rango recomendado para exposiciones académicas.`,
+      content: `Ritmo adecuado (${wpm} palabras por minuto). Estás en el rango recomendado para exposiciones académicas.`,
     });
   }
 

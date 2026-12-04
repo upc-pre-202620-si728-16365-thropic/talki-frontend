@@ -329,7 +329,7 @@ export function LiveRecorder({
           {state !== "idle" && (
             <div className="flex items-center gap-3 px-3 pb-2 text-xs text-muted-foreground">
               <span>{wordCount} palabras</span>
-              {wpm > 0 && <span>{wpm} PPM</span>}
+              {wpm > 0 && <span>{wpm} palabras por minuto</span>}
               {sending && (
                 <span className="ml-auto flex items-center gap-1">
                   <Loader2 className="size-3 animate-spin" /> enviando…

@@ -31,3 +31,11 @@ export const STATUS_VARIANT: Record<
   ANALYSIS_PENDING: "secondary",
   COMPLETED: "default",
 };
+
+/** VAL-02 (H-07): el promedio dice de cuántas sesiones se calcula. */
+export function averageHint(totalSessions: number): string {
+  if (totalSessions <= 0) return "Aún no hay sesiones analizadas";
+  return totalSessions === 1
+    ? "Calculado sobre 1 sesión"
+    : `Calculado sobre ${totalSessions} sesiones`;
+}

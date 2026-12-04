@@ -110,3 +110,12 @@ export interface ServiceHealth {
   status: string;
   description?: string;
 }
+
+// ---- Consentimiento de voz (identity 8081) ----
+export interface VoiceConsent {
+  consentId: string;
+  policyVersion: string;
+  scope: string;
+  acceptedAt: string;
+  withdrawnAt: string | null;
+}
