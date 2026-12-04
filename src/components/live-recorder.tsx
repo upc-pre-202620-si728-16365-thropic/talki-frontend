@@ -253,9 +253,9 @@ export function LiveRecorder({
       <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/40">
         <div className="flex items-center gap-2">
           {state === "recording" && (
-            <span className="size-2 rounded-full bg-destructive animate-pulse shrink-0" />
+            <span className="size-2 rounded-full bg-destructive animate-pulse shrink-0" aria-hidden />
           )}
-          <span className="text-sm font-semibold">
+          <span className="text-sm font-semibold" role="status" aria-live="polite">
             {state === "idle"
               ? "Live Coach"
               : state === "recording"
@@ -271,9 +271,11 @@ export function LiveRecorder({
         <button
           type="button"
           onClick={() => setMinimized((m) => !m)}
+          aria-expanded={!minimized}
+          aria-label={minimized ? "Expandir Live Coach" : "Minimizar Live Coach"}
           className="grid size-6 place-items-center rounded hover:bg-muted transition-colors text-muted-foreground"
         >
-          {minimized ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+          {minimized ? <ChevronUp className="size-3.5" aria-hidden /> : <ChevronDown className="size-3.5" aria-hidden />}
         </button>
       </div>
 
@@ -286,6 +288,7 @@ export function LiveRecorder({
               autoPlay
               muted
               playsInline
+              aria-label="Vista previa de la cámara"
               className={cn(
                 "w-full h-full object-cover",
                 (!hasCamera || state === "idle") && "opacity-0 pointer-events-none",
@@ -293,7 +296,7 @@ export function LiveRecorder({
             />
             {(!hasCamera || state === "idle") && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                <CameraOff className="size-7 text-white/25" />
+                <CameraOff className="size-7 text-white/25" aria-hidden />
                 <span className="text-xs text-white/25">
                   {state === "idle" ? "Sin cámara activa" : "Cámara no disponible"}
                 </span>
@@ -302,7 +305,7 @@ export function LiveRecorder({
           </div>
 
           {/* Transcripción */}
-          <div className="min-h-[72px] max-h-40 overflow-y-auto p-3 text-sm leading-relaxed space-y-2">
+          <div className="min-h-[72px] max-h-40 overflow-y-auto p-3 text-sm leading-relaxed space-y-2" role="log" aria-live="polite" aria-label="Transcripción en vivo">
             {userText || interim ? (
               <p>
                 <span className="text-foreground">{userText}</span>
@@ -327,26 +330,27 @@ export function LiveRecorder({
 
           {/* Métricas */}
           {state !== "idle" && (
-            <div className="flex items-center gap-3 px-3 pb-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-3 px-3 pb-2 text-xs text-muted-foreground" aria-live="polite">
               <span>{wordCount} palabras</span>
               {wpm > 0 && <span>{wpm} palabras por minuto</span>}
               {sending && (
                 <span className="ml-auto flex items-center gap-1">
-                  <Loader2 className="size-3 animate-spin" /> enviando…
+                  <Loader2 className="size-3 animate-spin" aria-hidden /> enviando…
                 </span>
               )}
             </div>
           )}
 
           {/* Controles */}
-          <div className="flex items-center gap-2 p-3 border-t">
+          <div className="flex items-center gap-2 p-3 border-t" role="group" aria-label="Controles de la práctica">
             {state === "stopped" && (
               <button
                 type="button"
                 onClick={reset}
+                aria-label="Reiniciar la práctica"
                 className="grid size-9 place-items-center rounded-lg border text-muted-foreground hover:bg-muted transition-colors"
               >
-                <RotateCcw className="size-4" />
+                <RotateCcw className="size-4" aria-hidden />
               </button>
             )}
 
@@ -355,12 +359,13 @@ export function LiveRecorder({
                 type="button"
                 disabled={live.status === "connecting"}
                 onClick={startRecording}
+                aria-busy={live.status === "connecting"}
                 className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60"
               >
                 {live.status === "connecting" ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
                 ) : (
-                  <Mic className="size-4" />
+                  <Mic className="size-4" aria-hidden />
                 )}
                 {live.status === "connecting"
                   ? "Conectando…"
@@ -372,9 +377,10 @@ export function LiveRecorder({
               <button
                 type="button"
                 onClick={stopRecording}
+                aria-label="Detener la grabación"
                 className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-destructive px-3 py-2 text-sm font-semibold text-destructive-foreground hover:bg-destructive/90 transition-colors"
               >
-                {sending ? <Send className="size-4" /> : <MicOff className="size-4" />}
+                {sending ? <Send className="size-4" aria-hidden /> : <MicOff className="size-4" aria-hidden />}
                 Detener
               </button>
             )}

@@ -1,4 +1,5 @@
 import { Video } from "lucide-react";
+import { SiteFooter } from "@/components/site-footer";
 
 export default function AuthLayout({
   children,
@@ -20,14 +21,15 @@ export default function AuthLayout({
           {/* Logo */}
           <div className="mb-8 flex items-center gap-3">
             <div className="flex items-center justify-center size-12 rounded-xl bg-gradient-to-br from-primary to-orange-400 shadow-lg">
-              <Video className="size-6 text-white" />
+              <Video className="size-6 text-white" aria-hidden />
             </div>
             <span className="text-3xl font-bold bg-gradient-to-r from-primary to-orange-400 bg-clip-text text-transparent">
               Talki
             </span>
           </div>
 
-          {children}
+          <main id="main" className="w-full">{children}</main>
+          <SiteFooter className="mt-6" />
         </div>
       </div>
     </div>

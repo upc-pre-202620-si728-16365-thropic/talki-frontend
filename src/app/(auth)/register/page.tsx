@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useI18n } from "@/components/locale-provider";
 import {
   Card,
   CardContent,
@@ -22,6 +23,8 @@ import {
 export default function RegisterPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const { t: d } = useI18n();
+  const t = d.auth;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,15 +37,15 @@ export default function RegisterPage() {
         password: String(form.get("password")),
       });
       if (res.autoLogin) {
-        toast.success("Cuenta creada");
+        toast.success(t.welcome);
         router.replace("/dashboard");
         router.refresh();
       } else {
-        toast.success("Cuenta creada, inicia sesión");
+        toast.success(t.createdLogin);
         router.replace("/login");
       }
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : "Error al registrarse";
+      const msg = err instanceof ApiError ? err.message : t.registerError;
       toast.error(msg);
       setLoading(false);
     }
@@ -51,17 +54,17 @@ export default function RegisterPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Crear cuenta</CardTitle>
-        <CardDescription>Empieza a practicar tu oratoria</CardDescription>
+        <CardTitle>{t.registerTitle}</CardTitle>
+        <CardDescription>{t.registerDescription}</CardDescription>
       </CardHeader>
-      <form onSubmit={onSubmit}>
+      <form onSubmit={onSubmit} aria-busy={loading} aria-label={t.registerTitle}>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="username">Usuario</Label>
+            <Label htmlFor="username">{t.name}</Label>
             <Input id="username" name="username" required autoComplete="username" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">Correo</Label>
+            <Label htmlFor="email">{t.email}</Label>
             <Input
               id="email"
               name="email"
@@ -72,26 +75,35 @@ export default function RegisterPage() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Contraseña</Label>
+            <Label htmlFor="password">{t.password}</Label>
             <Input
               id="password"
               name="password"
               type="password"
               required
-              minLength={6}
+              minLength={8}
+              aria-describedby="password-hint"
               autoComplete="new-password"
             />
+            <p id="password-hint" className="text-xs text-muted-foreground">{t.passwordHint}</p>
           </div>
         </CardContent>
         <CardFooter className="mt-6 flex-col gap-3">
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading && <Loader2 className="size-4 animate-spin" />}
-            Crear cuenta
+            {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            {t.create}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            ¿Ya tienes cuenta?{" "}
+            {t.acceptTerms}{" "}
+            <Link href="/terms" className="font-medium text-foreground underline-offset-4 hover:underline">
+              {d.common.terms.toLowerCase()}
+            </Link>
+            .
+          </p>
+          <p className="text-center text-sm text-muted-foreground">
+            {t.haveAccount}{" "}
             <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
-              Inicia sesión
+              {t.signIn}
             </Link>
           </p>
         </CardFooter>

@@ -142,7 +142,7 @@ export default function SessionsPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit" disabled={creating}>
+                <Button type="submit" disabled={creating} aria-busy={creating}>
                   {creating && <Loader2 className="size-4 animate-spin" />}
                   Crear
                 </Button>
@@ -187,7 +187,7 @@ export default function SessionsPage() {
                   </TableCell>
                   <TableCell className="text-muted-foreground">{s.sessionType}</TableCell>
                   <TableCell>
-                    <Badge variant={STATUS_VARIANT[s.status] ?? "outline"}>
+                    <Badge variant={STATUS_VARIANT[s.status] ?? "outline"} role="status" aria-label={`Estado: ${STATUS_LABEL[s.status] ?? s.status}`}>
                       {STATUS_LABEL[s.status] ?? s.status}
                     </Badge>
                   </TableCell>

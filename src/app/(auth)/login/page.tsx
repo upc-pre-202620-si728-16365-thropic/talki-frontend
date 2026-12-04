@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useI18n } from "@/components/locale-provider";
 import {
   Card,
   CardContent,
@@ -24,6 +25,8 @@ function LoginForm() {
   const params = useSearchParams();
   const next = params.get("next") || "/dashboard";
   const [loading, setLoading] = useState(false);
+  const { t: d } = useI18n();
+  const t = d.auth;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,11 +37,11 @@ function LoginForm() {
         email: String(form.get("email")),
         password: String(form.get("password")),
       });
-      toast.success("Bienvenido de vuelta");
+      toast.success(t.welcomeBack);
       router.replace(next);
       router.refresh();
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : "Error al iniciar sesión";
+      const msg = err instanceof ApiError ? err.message : t.loginError;
       toast.error(msg);
       setLoading(false);
     }
@@ -47,13 +50,13 @@ function LoginForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Iniciar sesión</CardTitle>
-        <CardDescription>Ingresa con tu cuenta de Talki</CardDescription>
+        <CardTitle>{t.loginTitle}</CardTitle>
+        <CardDescription>{t.loginDescription}</CardDescription>
       </CardHeader>
-      <form onSubmit={onSubmit}>
+      <form onSubmit={onSubmit} aria-busy={loading} aria-label={t.loginTitle}>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Correo</Label>
+            <Label htmlFor="email">{t.email}</Label>
             <Input
               id="email"
               name="email"
@@ -64,7 +67,7 @@ function LoginForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Contraseña</Label>
+            <Label htmlFor="password">{t.password}</Label>
             <Input
               id="password"
               name="password"
@@ -76,13 +79,13 @@ function LoginForm() {
         </CardContent>
         <CardFooter className="mt-6 flex-col gap-3">
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading && <Loader2 className="size-4 animate-spin" />}
-            Entrar
+            {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            {t.enter}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            ¿No tienes cuenta?{" "}
+            {t.noAccount}{" "}
             <Link href="/register" className="font-medium text-foreground underline-offset-4 hover:underline">
-              Regístrate
+              {t.signUp}
             </Link>
           </p>
         </CardFooter>
