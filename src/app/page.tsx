@@ -169,6 +169,20 @@ export default async function Home() {
             <div className="mt-12">
               <ProductVideo />
             </div>
+            <div className="mt-16 text-center">
+              <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">About the Team</h3>
+              <p className="mx-auto mt-3 max-w-2xl text-slate-400">Thropic · Ingeniería de Software, UPC</p>
+            </div>
+            <div className="mt-8">
+              <ProductVideo
+                videoId="K6RUwmhUR2Y"
+                title="Thropic · About the Team"
+                poster="https://i.ytimg.com/vi/K6RUwmhUR2Y/hqdefault.jpg"
+                posterAlt="Integrantes de Thropic presentándose a cámara"
+                label="About the Team"
+                playLabel="Play the About the Team video"
+              />
+            </div>
           </div>
         </section>
 
