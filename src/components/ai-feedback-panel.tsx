@@ -19,7 +19,7 @@ interface AiFeedbackPanelProps {
 export function AiFeedbackPanel({
   items,
   overallScore = null,
-  emptyMessage = "Grabá una práctica y el coach IA te dará consejos al detener.",
+  emptyMessage = "Graba una práctica y el coach IA te dará consejos al detener.",
 }: AiFeedbackPanelProps) {
   return (
     <Card>

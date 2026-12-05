@@ -120,7 +120,7 @@ export default function CoachPage() {
         <CardHeader>
           <CardTitle className="text-base">Conversación en vivo</CardTitle>
           <CardDescription>
-            Usá el grabador flotante (abajo a la derecha) para practicar en modo{" "}
+            Usa el grabador flotante (abajo) para practicar en modo{" "}
             <strong>{MODE_LABEL[selected] ?? selected}</strong>. Al detener, el coach IA
             analiza tu intervención y el feedback aparece abajo.
           </CardDescription>
@@ -140,7 +140,7 @@ export default function CoachPage() {
             item.feedbackType === "ai_resumen" ? (lastAnalyzedAt ?? undefined) : undefined,
         }))}
         overallScore={overallScore}
-        emptyMessage="Usá el grabador flotante para practicar. Al detener, el coach IA te dará consejos personalizados acá."
+        emptyMessage="Usa el grabador flotante para practicar. Al detener, el coach IA te dará consejos personalizados aquí."
       />
     </div>
   );

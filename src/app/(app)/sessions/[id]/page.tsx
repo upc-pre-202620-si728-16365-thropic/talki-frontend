@@ -210,7 +210,7 @@ function CameraPanel({
 
     const text = merged.trim();
     if (!text) {
-      toast.warning("No se detectó voz. Hablá unos segundos antes de terminar.");
+      toast.warning("No se detectó voz. Habla unos segundos antes de terminar.");
       return;
     }
 
@@ -419,7 +419,7 @@ function CameraPanel({
               {recState === "idle"
                 ? "Iniciá la grabación para ver la transcripción en tiempo real…"
                 : recState === "recording"
-                  ? "Hablá y verás el texto aparecer acá…"
+                  ? "Habla y verás el texto aparecer aquí…"
                   : recState === "paused"
                     ? "En pausa. Presioná Reanudar para seguir hablando."
                     : transcript
@@ -644,9 +644,12 @@ export default function SessionDetailPage({
       {/* Aviso borrador */}
       {isDraft && (
         <p className="flex items-start gap-2 rounded-lg border border-dashed bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-          <Info className="mt-0.5 size-4 shrink-0" />
-          Grabá tu práctica abajo. Al detener, el <strong className="font-medium text-foreground mx-1">coach IA</strong> analiza
-          muletillas, ritmo y fluidez, y el feedback aparece en esta misma página.
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            Graba tu práctica abajo. Al detener, el{" "}
+            <strong className="font-medium text-foreground">coach IA</strong> analiza tus
+            muletillas, ritmo y fluidez, y el feedback aparece en esta misma página.
+          </span>
         </p>
       )}
 
@@ -661,7 +664,7 @@ export default function SessionDetailPage({
           createdAt: formatDateTime(f.createdAt),
         }))}
         overallScore={overallScore}
-        emptyMessage="Todavía no hay análisis. Grabá una práctica arriba y el coach IA te dará consejos personalizados al detener."
+        emptyMessage="Todavía no hay análisis. Graba una práctica arriba y el coach IA te dará consejos personalizados al detener."
       />
     </div>
   );
