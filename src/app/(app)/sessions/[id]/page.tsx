@@ -606,14 +606,14 @@ export default function SessionDetailPage({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-2 sm:items-center sm:gap-3">
           <Button render={<Link href="/sessions" />} nativeButton={false} variant="ghost" size="sm" className="-ml-2">
             <ArrowLeft className="size-4" />
           </Button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold">{session.title}</h1>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-semibold break-words sm:text-xl">{session.title}</h1>
               <Badge variant={STATUS_VARIANT[session.status] ?? "outline"}>
                 {STATUS_LABEL[session.status] ?? session.status}
               </Badge>

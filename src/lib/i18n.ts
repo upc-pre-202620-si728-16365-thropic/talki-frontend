@@ -117,6 +117,8 @@ const en = {
     myAccount: "My account",
     loggedOut: "Logged out",
     logoutError: "Could not log out",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
   },
 };
 
@@ -228,6 +230,8 @@ const es419: Dictionary = {
     myAccount: "Mi cuenta",
     loggedOut: "Sesión cerrada",
     logoutError: "No se pudo cerrar sesión",
+    openMenu: "Abrir menú",
+    closeMenu: "Cerrar menú",
   },
 };
 
