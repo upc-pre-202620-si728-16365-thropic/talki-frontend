@@ -38,6 +38,23 @@ export function isNativeSpeechAvailable(): boolean {
   return plugin() !== null;
 }
 
+function words(text: string): string[] {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+/** El parcial nuevo es otra frase si no continúa la anterior y es más corto. */
+export function startsNewUtterance(previous: string, next: string): boolean {
+  const a = words(previous);
+  const b = words(next);
+  if (a.length === 0 || b.length === 0) return false;
+  return b.length < a.length && a[0] !== b[0];
+}
+
 export class NativeSpeechRecognition implements BrowserSpeechRecognition {
   continuous = true;
   interimResults = true;
@@ -81,6 +98,9 @@ export class NativeSpeechRecognition implements BrowserSpeechRecognition {
         await p.addListener("partialResults", (data: { matches?: string[] }) => {
           const text = data.matches?.[0] ?? "";
           if (!text) return;
+          // Tras una pausa, iOS empieza una frase nueva en el mismo reconocimiento:
+          // la frase anterior se guarda como definitiva para no perderla.
+          if (this.last && startsNewUtterance(this.last, text)) this.emit(this.last, true);
           this.last = text;
           this.emit(text, false);
         }),
