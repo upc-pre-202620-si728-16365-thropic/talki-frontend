@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Talki</string>
+    <string name="title_activity_main">Talki</string>
+    <string name="package_name">com.thropic.talki</string>
+    <string name="custom_url_scheme">com.thropic.talki</string>
+</resources>
