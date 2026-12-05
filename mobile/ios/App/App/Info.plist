@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Talki convierte tu voz en texto para analizar tu práctica.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Talki usa el micrófono para escuchar tu práctica y darte feedback sobre muletillas, ritmo y fluidez.</string>
 	<key>NSCameraUsageDescription</key>

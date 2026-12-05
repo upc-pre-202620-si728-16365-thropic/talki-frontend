@@ -1,4 +1,6 @@
-/** Web Speech API (Chrome/Edge). Safari no la soporta de forma fiable. */
+/** Web Speech API (Chrome/Edge) o, dentro de la app móvil, el reconocimiento nativo. */
+
+import { NativeSpeechRecognition, isNativeSpeechAvailable } from "./nativeSpeech";
 
 export type BrowserSpeechRecognition = {
   continuous: boolean;
@@ -14,6 +16,7 @@ export type BrowserSpeechRecognition = {
 
 export function getSpeechRecognition(): (new () => BrowserSpeechRecognition) | null {
   if (typeof window === "undefined") return null;
+  if (isNativeSpeechAvailable()) return NativeSpeechRecognition;
   const w = window as Window & {
     SpeechRecognition?: new () => BrowserSpeechRecognition;
     webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
@@ -36,14 +39,14 @@ export function mergeInterimTranscript(accumulated: string, interim: string): st
 export function speechErrorMessage(error: string): string {
   switch (error) {
     case "not-allowed":
-      return "Permiso de micrófono denegado. Habilítalo en el navegador.";
+      return "Permiso de micrófono denegado. Habilítalo en los ajustes.";
     case "no-speech":
-      return "No se detectó voz. Hablá más cerca del micrófono.";
+      return "No se detectó voz. Habla más cerca del micrófono.";
     case "network":
       return "La transcripción requiere conexión (Web Speech de Google).";
     case "aborted":
       return "Transcripción interrumpida.";
     default:
-      return `Error de transcripción (${error}). Usá Chrome o Edge.`;
+      return `Error de transcripción (${error}). Usa Chrome o Edge.`;
   }
 }

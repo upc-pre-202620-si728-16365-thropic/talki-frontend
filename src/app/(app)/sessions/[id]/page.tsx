@@ -30,8 +30,16 @@ import {
   mergeInterimTranscript,
   speechErrorMessage,
 } from "@/lib/speech/webSpeech";
+import { isNativeSpeechAvailable } from "@/lib/speech/nativeSpeech";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
+
+const SESSION_TYPE_LABEL: Record<string, string> = {
+  quick_practice: "Práctica rápida",
+  interview: "Entrevista",
+  thesis_defense: "Defensa de tesis",
+  scenario: "Escenario",
+};
 
 function formatTime(s: number) {
   const m = Math.floor(s / 60).toString().padStart(2, "0");
@@ -135,9 +143,11 @@ function CameraPanel({
 
   async function startRecording() {
     if (!isWebSpeechAvailable()) {
-      toast.error("La transcripción en vivo requiere Chrome o Edge (Web Speech API).");
+      toast.error("La transcripción en vivo requiere Chrome o Edge, o la app de Talki.");
       return;
     }
+    // En la app nativa el reconocimiento del sistema toma el micrófono.
+    const nativeSpeech = isNativeSpeechAvailable();
 
     transcriptAccRef.current = "";
     interimRef.current = "";
@@ -148,20 +158,25 @@ function CameraPanel({
     // Cámara + micrófono juntos (evita conflictos con Web Speech).
     try {
       streamRef.current?.getTracks().forEach((t) => t.stop());
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: !nativeSpeech });
       streamRef.current = stream;
       if (videoRef.current) videoRef.current.srcObject = stream;
       setCamReady(true);
       setCamError(false);
     } catch {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        streamRef.current = stream;
+      if (nativeSpeech) {
         setCamReady(false);
-        setCamError(false);
-      } catch {
-        toast.error("No se pudo acceder al micrófono. Revisá los permisos del navegador.");
-        return;
+        setCamError(true);
+      } else {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          streamRef.current = stream;
+          setCamReady(false);
+          setCamError(false);
+        } catch {
+          toast.error("No se pudo acceder al micrófono. Revisa los permisos.");
+          return;
+        }
       }
     }
 
@@ -269,22 +284,6 @@ function CameraPanel({
           {recState === "paused" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/40 backdrop-blur-[2px]">
               <span className="text-white font-medium">Grabación en pausa · {formatTime(elapsed)}</span>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={resumeRecording}
-                  className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
-                >
-                  <Mic className="size-4" /> Reanudar
-                </button>
-                <button
-                  type="button"
-                  onClick={finishRecording}
-                  className="flex items-center gap-2 rounded-full bg-destructive px-5 py-2.5 text-sm font-semibold text-destructive-foreground hover:bg-destructive/90 transition-colors"
-                >
-                  <MicOff className="size-4" /> Terminar
-                </button>
-              </div>
             </div>
           )}
 
@@ -295,13 +294,6 @@ function CameraPanel({
                 <Video className="size-10 opacity-80" />
                 <span className="text-sm font-medium opacity-80">Cámara lista</span>
               </div>
-              <button
-                type="button"
-                onClick={startRecording}
-                className="flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg hover:bg-primary/90 transition-all hover:scale-105 active:scale-95"
-              >
-                <Mic className="size-4" /> Iniciar grabación
-              </button>
             </div>
           )}
 
@@ -309,32 +301,25 @@ function CameraPanel({
           {recState === "stopped" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/40 backdrop-blur-[2px]">
               <span className="text-white font-medium">Grabación finalizada · {formatTime(elapsed)}</span>
-              <button
-                type="button"
-                onClick={startRecording}
-                className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
-              >
-                <Mic className="size-4" /> Grabar de nuevo
-              </button>
             </div>
           )}
         </div>
 
         {/* Controles */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {recState === "recording" && (
             <>
               <button
                 type="button"
                 onClick={pauseRecording}
-                className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-500/90 transition-colors"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg sm:flex-none bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-500/90 transition-colors"
               >
                 <MicOff className="size-4" /> Pausar
               </button>
               <button
                 type="button"
                 onClick={finishRecording}
-                className="flex items-center gap-2 rounded-lg bg-destructive px-4 py-2.5 text-sm font-semibold text-destructive-foreground hover:bg-destructive/90 transition-colors"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg sm:flex-none bg-destructive px-4 py-2.5 text-sm font-semibold text-destructive-foreground hover:bg-destructive/90 transition-colors"
               >
                 <MicOff className="size-4" /> Terminar
               </button>
@@ -346,14 +331,14 @@ function CameraPanel({
               <button
                 type="button"
                 onClick={resumeRecording}
-                className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg sm:flex-none bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
               >
                 <Mic className="size-4" /> Reanudar
               </button>
               <button
                 type="button"
                 onClick={finishRecording}
-                className="flex items-center gap-2 rounded-lg bg-destructive px-4 py-2.5 text-sm font-semibold text-destructive-foreground hover:bg-destructive/90 transition-colors"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg sm:flex-none bg-destructive px-4 py-2.5 text-sm font-semibold text-destructive-foreground hover:bg-destructive/90 transition-colors"
               >
                 <MicOff className="size-4" /> Terminar
               </button>
@@ -364,7 +349,7 @@ function CameraPanel({
             <button
               type="button"
               onClick={startRecording}
-              className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg sm:flex-none bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               <Mic className="size-4" />
               {recState === "stopped" ? "Grabar de nuevo" : "Iniciar grabación"}
@@ -372,7 +357,7 @@ function CameraPanel({
           )}
 
           {recState !== "idle" && (
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground sm:w-auto">
               <span>{wordCount} palabras</span>
               {wpm > 0 && <span>{wpm} palabras por minuto</span>}
               <span>{formatTime(elapsed)}</span>
@@ -387,7 +372,7 @@ function CameraPanel({
       </div>
 
       {/* ── Transcripción ── */}
-      <div className="flex flex-col rounded-xl border bg-card overflow-hidden" style={{ minHeight: "280px" }}>
+      <div className="flex flex-col rounded-xl border bg-card overflow-hidden" style={{ minHeight: "220px" }}>
         <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/30">
           <span className="text-sm font-semibold">Transcripción en vivo</span>
           {recState === "recording" && (
@@ -406,8 +391,7 @@ function CameraPanel({
 
         <div
           ref={transcriptRef}
-          className="flex-1 overflow-y-auto p-4 text-sm leading-relaxed"
-          style={{ maxHeight: "calc(9/16 * (100vw - 680px) - 60px)", minHeight: "220px" }}
+          className="min-h-40 max-h-72 flex-1 overflow-y-auto p-4 text-sm leading-relaxed lg:max-h-[420px]"
         >
           {transcript || interim ? (
             <p>
@@ -417,14 +401,14 @@ function CameraPanel({
           ) : (
             <p className="text-muted-foreground text-xs italic">
               {recState === "idle"
-                ? "Iniciá la grabación para ver la transcripción en tiempo real…"
+                ? "Inicia la grabación para ver la transcripción en tiempo real…"
                 : recState === "recording"
                   ? "Habla y verás el texto aparecer aquí…"
                   : recState === "paused"
-                    ? "En pausa. Presioná Reanudar para seguir hablando."
+                    ? "En pausa. Presiona Reanudar para seguir hablando."
                     : transcript
                       ? "Grabación detenida."
-                      : "No se captó texto. Probá de nuevo en Chrome/Edge, hablando 5–10 s."}
+                      : "No se captó texto. Prueba de nuevo hablando 5 a 10 segundos."}
             </p>
           )}
         </div>
@@ -619,7 +603,8 @@ export default function SessionDetailPage({
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground">
-              {session.sessionType} · creada {formatDateTime(session.createdAt)}
+              {SESSION_TYPE_LABEL[session.sessionType] ?? session.sessionType} · creada{" "}
+              {formatDateTime(session.createdAt)}
             </p>
           </div>
         </div>
