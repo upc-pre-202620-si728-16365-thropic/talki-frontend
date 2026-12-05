@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // App nativa (Capacitor), con su propio package.json.
+    "mobile/**",
   ]),
 ]);
 
