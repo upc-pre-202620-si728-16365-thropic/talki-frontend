@@ -16,6 +16,8 @@ import {
   MessageSquare,
   Video,
   ShieldCheck,
+  Menu,
+  X,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { auth, sessions as sessionsApi } from "@/lib/api/services";
@@ -41,6 +43,8 @@ export function AppSidebar() {
   const [recent, setRecent] = useState<Session[] | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // En el celular el sidebar es un panel que se abre con el botón de menú.
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const { t: d } = useI18n();
   const t = d.nav;
   const accountRef = useRef<HTMLDivElement>(null);
@@ -63,6 +67,20 @@ export function AppSidebar() {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [menuOpen]);
+
+  // Cerrar el panel móvil al navegar y con Escape.
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setDrawerOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
 
   useEffect(() => {
     let alive = true;
@@ -97,17 +115,62 @@ export function AppSidebar() {
 
   const initial = user.email.charAt(0).toUpperCase();
 
+  const brand = (
+    <div className="flex items-center gap-2.5">
+      <div className="flex items-center justify-center size-9 rounded-xl bg-primary/10">
+        <Video className="size-4 text-primary" aria-hidden />
+      </div>
+      <span className="text-lg font-semibold">Talki</span>
+    </div>
+  );
+
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col border-r bg-sidebar border-sidebar-border">
+    <>
+      {/* Barra superior en el celular */}
+      <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-sidebar-border bg-sidebar px-3 md:hidden">
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-label={t.openMenu}
+          aria-expanded={drawerOpen}
+          aria-controls="app-sidebar"
+          className="grid size-10 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <Menu className="size-5" aria-hidden />
+        </button>
+        {brand}
+        <ThemeToggle />
+      </header>
+
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px] md:hidden"
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden
+        />
+      )}
+
+    <aside
+      id="app-sidebar"
+      className={cn(
+        "fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-72 max-w-[85vw] shrink-0 flex-col border-r bg-sidebar border-sidebar-border transition-transform duration-200 md:static md:z-auto md:w-64 md:max-w-none md:translate-x-0",
+        drawerOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full",
+      )}
+    >
       {/* Marca */}
       <div className="flex h-14 items-center justify-between border-b border-sidebar-border px-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center justify-center size-9 rounded-xl bg-primary/10">
-            <Video className="size-4 text-primary" aria-hidden />
-          </div>
-          <span className="text-lg font-semibold">Talki</span>
+        {brand}
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(false)}
+            aria-label={t.closeMenu}
+            className="grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+          >
+            <X className="size-5" aria-hidden />
+          </button>
         </div>
-        <ThemeToggle />
       </div>
 
       {/* Acción principal */}
@@ -247,5 +310,6 @@ export function AppSidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }

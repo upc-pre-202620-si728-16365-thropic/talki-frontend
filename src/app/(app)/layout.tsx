@@ -13,10 +13,10 @@ export default async function AppLayout({
 
   return (
     <UserProvider user={user}>
-      <div className="flex h-screen overflow-hidden">
+      <div className="flex h-[100dvh] flex-col overflow-hidden md:flex-row">
         <AppSidebar />
-        <main id="main" className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-5xl px-6 py-8">{children}</div>
+        <main id="main" className="min-w-0 flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 md:py-8">{children}</div>
         </main>
       </div>
     </UserProvider>

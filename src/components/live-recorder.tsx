@@ -248,7 +248,7 @@ export function LiveRecorder({
   }, [stopTimer]);
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 w-72 rounded-xl border bg-card shadow-2xl overflow-hidden flex flex-col">
+    <div className="fixed right-3 bottom-3 left-3 z-50 rounded-xl sm:right-4 sm:bottom-4 sm:left-auto sm:w-72 border bg-card shadow-2xl overflow-hidden flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/40">
         <div className="flex items-center gap-2">
